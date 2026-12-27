@@ -1,0 +1,23 @@
+name: build-f2fs-shrink
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Fetch and compile f2fs-shrink
+        run: |
+          curl -fsSL https://gist.githubusercontent.com/skrimix/5a83cfe77661bffcf1496fb8b83b61a1/raw -o f2fs-shrink.c
+          aarch64-linux-gnu-gcc -O2 -static -s -o f2fs-shrink f2fs-shrink.c
+          file f2fs-shrink
+          sha256sum f2fs-shrink f2fs-shrink.c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f2fs-shrink
+          path: f2fs-shrink
+          retention-days: 7
